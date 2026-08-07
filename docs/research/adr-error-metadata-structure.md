@@ -14,7 +14,7 @@ E-commerce App Router apps need consistent SEO on happy paths and predictable UX
 
 ```text
 app/
-  layout.tsx              # metadataBase, title.template, org JSON-LD, analytics
+  layout.tsx              # metadataBase, title.template only (no tracking scripts)
   error.tsx               # client; <title> only; retry CTA
   global-error.tsx        # own html/body + globals.css + <title>
   not-found.tsx           # root fallback UI + robots noindex (when used)
@@ -22,10 +22,12 @@ app/
   # If present on Next 16.3, unmatched routes may use it automatically.
   (shop)/
     layout.tsx            # header/footer shell
+    page.tsx              # SiteScripts (org JSON-LD + analytics stubs)
     products/
+      page.tsx            # SiteScripts
       error.tsx
       not-found.tsx       # product-context copy + robots noindex
-      [id]/page.tsx      # notFound() / intentional throw for labs only
+      [id]/page.tsx      # SiteScripts on success only; notFound() / boom throw
 ```
 
 ### Metadata policy
@@ -39,8 +41,10 @@ app/
 
 ### Analytics / JSON-LD
 
-* Keep GA stubs and Organization JSON-LD in **root layout** so segment errors/404s that preserve layout still load them.
-* Accept that `global-error` / `global-not-found` **skip** those scripts — do not assume page_view parity.
+* **Suppress** GA stubs and Organization JSON-LD on 404 and segment server-error surfaces (project S9 / R7 goal).
+* Mount them via page-level `SiteScripts` on happy-path shop pages only — **not** in root or shop layouts that wrap `error.tsx` / `not-found.tsx`.
+* When `notFound()` or a page throw replaces the page slot, tracking scripts drop while the shop shell can remain.
+* `global-error` / `global-not-found` already skip root layout children; page-level placement keeps segment 404/error consistent with that suppression.
 
 ### Testing
 
