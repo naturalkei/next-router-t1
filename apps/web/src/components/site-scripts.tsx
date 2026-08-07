@@ -25,6 +25,11 @@ function OrganizationJsonLdStub() {
   return null
 }
 
+/**
+ * analytics, json-ld, etc.
+ * - exception: global-error, global-not-found
+ * - error boundary: data-error-boundary
+*/
 export function SiteScripts() {
   const { suppressed, reason } = useSiteScriptsPolicy()
   const [gateReady, setGateReady] = useState(false)
