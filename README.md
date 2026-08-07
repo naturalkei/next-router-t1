@@ -1,8 +1,8 @@
 # next-router-t1
 
-Next.js v16 App Router에서 에러·404 페이지의 metadata·레이아웃 구조를 리서치하는 모노레포입니다.
+Monorepo for researching how to structure metadata and layouts for error and 404 pages on Next.js v16 App Router.
 
-자세한 계획은 [`docs/plan.md`](docs/plan.md)를 참고하세요.
+See [`docs/plan.md`](docs/plan.md) for the full plan.
 
 ## Stack
 
@@ -24,4 +24,4 @@ pnpm e2e
 
 ## Workflow
 
-모든 작업은 GitHub Issue → 이슈 브랜치 → 검증 → PR(squash merge) 순서로 진행합니다. (`.cursor/rules/github-issue-workflow.mdc`)
+All work follows GitHub Issue → issue branch → verification → PR (squash merge). (`.cursor/rules/github-issue-workflow.mdc`)

@@ -1,12 +1,12 @@
 ---
-description: JS/TS 스타일 — no-semi, single quote, 네이밍 컨벤션
+description: JS/TS style — no-semi, single quote, naming conventions
 alwaysApply: true
 ---
 
-# 코드 스타일
+# Code style
 
-- StandardJS 계열: **세미콜론 없음**, **single quote**, JSX는 double quote (`@stylistic`)
-- literal 상수: `UPPER_SNAKE_CASE`
-- object 상수: `PascalCase`
-- eslint flat config는 vrt-starter-r1 스타일을 따른다
-- 불필요한 주석·과한 추상화 금지, 변경 범위는 요청 작업에 한정
+- StandardJS-style: **no semicolons**, **single quote**, double quote in JSX (`@stylistic`)
+- Literal constants: `UPPER_SNAKE_CASE`
+- Object constants: `PascalCase`
+- ESLint flat config follows the vrt-starter-r1 style
+- Avoid unnecessary comments and over-abstraction; keep changes scoped to the requested work

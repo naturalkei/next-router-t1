@@ -1,55 +1,55 @@
 ---
-description: 모든 작업은 gh 이슈 생성 → 이슈 브랜치 → 검증 → 병합 순서로 진행
+description: All work goes through gh issue → issue branch → verify → merge
 alwaysApply: true
 ---
 
-# GitHub 이슈 기반 작업 흐름
+# GitHub issue workflow
 
-모든 기능·수정·문서·리서치 작업은 아래 순서를 따른다. 이슈 없이 `main`에 직접 커밋하지 않는다.
+Every feature, fix, docs, or research task follows the steps below. Do not commit directly to `main` without an issue.
 
-## 1. 이슈 생성
+## 1. Create an issue
 
 ```bash
-gh issue create --title "<type>: <요약>" --body "$(cat <<'EOF'
+gh issue create --title "<type>: <summary>" --body "$(cat <<'EOF'
 ## Summary
-- 무엇을 / 왜
+- What / why
 
 ## Acceptance criteria
 - [ ] ...
 
 ## Notes
-- 관련 plan 섹션, 시나리오 ID (S1–S10, R1–R8) 등
+- Related plan sections, scenario IDs (S1–S10, R1–R8), etc.
 EOF
 )"
 ```
 
-- title의 `type`은 Conventional Commits와 동일 (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`, `ci`)
-- 출력된 이슈 번호(`N`)를 이후 단계에서 사용한다
+- Title `type` matches Conventional Commits (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`, `ci`)
+- Use the printed issue number (`N`) in later steps
 
-## 2. 이슈 브랜치 생성·체크아웃
+## 2. Create and check out the issue branch
 
 ```bash
 gh issue develop N --checkout
 ```
 
-- `gh issue develop`이 불가하면: `git checkout -b <type>/N-short-slug main` 후 이슈에 브랜치 코멘트
-- 브랜치 예: `feat/12-shop-shell`, `docs/3-plan-e2e`
+- If `gh issue develop` is unavailable: `git checkout -b <type>/N-short-slug main`, then comment the branch name on the issue
+- Branch examples: `feat/12-shop-shell`, `docs/3-plan-e2e`
 
-## 3. 구현 · 커밋
+## 3. Implement and commit
 
-- Conventional Commits (`conventional-commits` 규칙 준수)
-- 커밋 본문 또는 trailer에 `Refs #N` / `Closes #N` 명시 (완료 시 `Closes`)
+- Conventional Commits (follow the `conventional-commits` rule)
+- Include `Refs #N` / `Closes #N` in the commit body or trailer (`Closes` when done)
 
-## 4. 검증
+## 4. Verify
 
-- 관련 lint / vitest / Playwright를 변경 범위에 맞게 실행
-- 실패 시 수정 후 재검증, 이슈에 결과 요약 코멘트(선택)
+- Run lint / vitest / Playwright as appropriate for the change scope
+- On failure, fix and re-verify; optionally comment a summary on the issue
 
-## 5. PR · 병합
+## 5. PR and merge
 
 ```bash
 git push -u origin HEAD
-gh pr create --title "<type>: <요약>" --body "$(cat <<'EOF'
+gh pr create --title "<type>: <summary>" --body "$(cat <<'EOF'
 ## Summary
 - ...
 
@@ -62,11 +62,11 @@ EOF
 gh pr merge --squash
 ```
 
-- 기본 전략: **squash merge** → `main` 히스토리를 Conventional Commit에 맞춤
-- 병합 후 로컬에서 `main` 갱신, 이슈 자동 close 확인
+- Default strategy: **squash merge** so `main` history stays Conventional Commit–shaped
+- After merge, update local `main` and confirm the issue auto-closes
 
-## 금지
+## Do not
 
-- 이슈 없는 ad-hoc 브랜치로 본 작업 진행
-- 검증 없이 PR 병합
-- `main`에 직접 push (핫픽스도 이슈 + 짧은 PR)
+- Work on ad-hoc branches without an issue
+- Merge PRs without verification
+- Push directly to `main` (hotfixes still use an issue + short PR)
