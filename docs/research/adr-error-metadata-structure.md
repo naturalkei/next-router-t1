@@ -43,6 +43,7 @@ app/
 * On shop nested failure surfaces, mount **`SuppressSiteScripts`** from `not-found.tsx` / `error.tsx` so the layout-owned scripts are **exception-handled** (not injected) while the debug window remains visible.
 * Debug window (`data-testid="site-scripts-debug"`) shows `RENDERED` vs `SUPPRESSED` and the reason — research UX for S9/R7.
 * When the shop layout is not in the tree (`/lab/*`, `global-error`, `global-not-found`), SiteScripts (and the debug window) are absent entirely.
+* Escape links from `global-not-found` must use **hard navigation** (`<a href>`). Soft `next/link` updates the URL without remounting the App Router tree.
 
 ### Testing
 
