@@ -14,3 +14,25 @@ test('product list and detail routes work', async ({ page }) => {
   await page.getByRole('link', { name: /Cedar Desk Lamp/i }).click()
   await expect(page.getByRole('heading', { name: 'Cedar Desk Lamp' })).toBeVisible()
 })
+
+test('seo baseline: title, json-ld, analytics stubs, robots and sitemap', async ({ page, request }) => {
+  await page.goto('/products/1')
+  await expect(page).toHaveTitle(/Cedar Desk Lamp \| Next Router Lab/)
+
+  const jsonLd = page.locator('script[type="application/ld+json"]')
+  await expect(jsonLd).toHaveCount(2)
+
+  await expect(page.locator('script#ga4-stub')).toHaveAttribute('data-analytics', 'ga4-stub')
+  await expect(page.locator('script#ecommerce-pixel-stub')).toHaveAttribute(
+    'data-analytics',
+    'ecommerce-pixel-stub',
+  )
+
+  const robots = await request.get('/robots.txt')
+  expect(robots.ok()).toBeTruthy()
+  expect(await robots.text()).toContain('Sitemap:')
+
+  const sitemap = await request.get('/sitemap.xml')
+  expect(sitemap.ok()).toBeTruthy()
+  expect(await sitemap.text()).toContain('/products/1')
+})
