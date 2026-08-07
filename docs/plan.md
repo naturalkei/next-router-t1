@@ -20,7 +20,7 @@ Built around a simple e-commerce sample site, with both happy-path and intention
 | R4 | With `global-not-found` (experimental since 15.4 — **still experimental in Next 16**), what are metadata and layout for unmatched URLs? Can `<html data-error-boundary>` be mirrored on segment `error` / `not-found`? | Non-existent URL + document attribute checks |
 | R5 | Does a segment `error.tsx` fail to catch errors from the same-segment `layout.tsx`? | layout throw vs page throw |
 | R6 | On product detail `notFound()`, does the parent layout (header/footer) stay, while title/robots are overridden? | `/products/[id]` missing ID |
-| R7 | On error/404 pages, should GA4 / ecommerce pixel / Organization JSON-LD load with the shell, or skip? **Policy:** mount `SiteScripts` in `(shop)/layout.tsx` **after footer**. Happy path → **RENDERED**; shop nested `not-found` / `error` call `SuppressSiteScripts` → **SUPPRESSED** (scripts skipped, debug window stays). Outside shop shell (`/lab/*`, `global-error`, `global-not-found`) → SiteScripts tree absent. | Script + debug-window checks on S1·S2·S9 vs S3·S4·S5 |
+| R7 | On error/404 pages, should GA4 / ecommerce pixel / Organization JSON-LD load with the shell, or skip? **Policy:** mount `SiteScripts` in `(shop)/layout.tsx` **after footer**. Happy path → **RENDERED**; when `html[data-error-boundary]` is set (via `DocumentErrorBoundaryMarker` on segment error/not-found) → **SUPPRESSED**. Outside shop shell (`/lab/*`, `global-error`, `global-not-found`) → SiteScripts tree absent. | Script + debug-window checks on S1·S2·S9 vs S3·S4·S5 |
 | R8 | Under streaming responses, how should not-found HTTP status (200 vs 404) align with SEO (`robots`)? | response status + meta robots |
 
 ## Project defaults
@@ -154,7 +154,7 @@ Simple e-commerce site using dummy images and data services.
 
 * SEO meta (`metadata` / `generateMetadata`, `metadataBase`, `title.template`)
 * JSON-LD scripts (Organization / Product / BreadcrumbList)
-* Ad scripts (GA4, ecommerce pixel, etc.) — shared in `(shop)/layout.tsx` **after footer**; exception-handled on shop 404/error via `SuppressSiteScripts` + policy context; fixed **SiteScripts debug** window shows `RENDERED` vs `SUPPRESSED`
+* Ad scripts (GA4, ecommerce pixel, etc.) — shared in `(shop)/layout.tsx` **after footer**; **exception-handled when `html[data-error-boundary]` is present** (SiteScripts observes the attribute); debug window shows `RENDERED` vs `SUPPRESSED`
 * Shared layout: header / footer / navigation / SiteScripts
 
 ## Test route layout
@@ -180,7 +180,7 @@ app/
 ├── not-found.tsx              # root 404 (+ unmatched when global-not-found unused); DocumentErrorBoundaryMarker
 ├── global-not-found.tsx       # experimental unmatched 404; html[data-error-boundary=global-not-found]
 ├── (shop)/
-│   ├── layout.tsx             # header/footer + SiteScripts (after footer) + policy provider
+│   ├── layout.tsx             # header/footer + SiteScripts (after footer; respects data-error-boundary)
 │   ├── page.tsx               # /
 │   └── products/
 │       ├── layout.tsx
@@ -228,7 +228,7 @@ app/
 | S6 nested 404 meta | `/lab/nested/missing` | `notFound()` | whether nested `not-found` metadata applies |
 | S7 catch-all 404 | `/lab/catch-all/any/path` | catch-all → `notFound()` | per-segment 404 UI forced |
 | S8 meta failure | `/lab/metadata/broken` | `generateMetadata` throw | fallback / error boundary relationship |
-| S9 ads · analytics | S1·S2 + boom vs S3·S4·S5 | — | shop layout: debug `RENDERED` + stubs on happy path; debug `SUPPRESSED` + no stubs on product 404/error; no SiteScripts tree outside shop shell |
+| S9 ads · analytics | S1·S2 + boom vs S3·S4·S5 | — | shop layout: debug `RENDERED` on happy path; debug `SUPPRESSED` + `data-error-boundary=…` on product 404/error; no SiteScripts tree outside shop shell |
 | S10 globalNotFound flag | S3 + config | experimental (still in Next 16) | docs vs measured; flag on in this lab |
 
 ### D. Automated tests
@@ -282,7 +282,7 @@ e2e/
 | S6 nested 404 meta | `lab.not-found.spec.ts` | `/lab/nested/missing` — whether nested not-found title/description override parent |
 | S7 catch-all 404 | `lab.not-found.spec.ts` | `/lab/catch-all/any/path` — segment not-found UI match |
 | S8 meta failure | `lab.metadata.spec.ts` | `/lab/metadata/broken` — whether error boundary engages, fallback title |
-| S9 ads · analytics | `analytics.spec.ts` | `/products/1`: debug RENDERED + stubs; `/products/999` + boom: debug SUPPRESSED + stubs absent; lab/unmatched: no debug tree |
+| S9 ads · analytics | `analytics.spec.ts` | `/products/1`: debug RENDERED + stubs; `/products/999` + boom: `html[data-error-boundary]` + debug SUPPRESSED; lab/unmatched: no debug tree |
 | S10 globalNotFound | `unmatched.spec.ts` | Compare S3 with `experimental.globalNotFound` on/off via env/project (separate config or tag) |
 
 **Shared checklist** (apply only relevant items per spec)
@@ -328,7 +328,7 @@ Each phase is a **separate GitHub issue + issue branch + PR (squash merge)**.
 * Working e-commerce sample + `/lab` experiment routes
 * Playwright E2E suite (S1–S10) + SEO/layout helpers
 * `docs/research/*.md` — measured results per scenario
-* Recommended pattern summary (e.g. shop-layout-preserving nested not-found + `robots: noindex`; layout-level `SiteScripts` after footer with suppress gate + debug window; global-error uses `<title>` only)
+* Recommended pattern summary (e.g. shop-layout-preserving nested not-found + `robots: noindex`; layout-level `SiteScripts` after footer suppressed by `data-error-boundary` + debug window; global-error uses `<title>` only)
 * Cursor rules (issue workflow · Conventional Commits · code style)
 
 ## Out of scope (initial)

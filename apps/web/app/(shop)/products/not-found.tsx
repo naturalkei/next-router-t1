@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { DocumentErrorBoundaryMarker } from '@/src/components/document-error-boundary-marker'
-import { SuppressSiteScripts } from '@/src/components/suppress-site-scripts'
 import { ERROR_BOUNDARY_ATTR, ErrorBoundaryKind } from '@/src/lib/error-boundary'
 
 export const metadata: Metadata = {
@@ -20,11 +19,10 @@ export default function ProductsNotFound() {
       {...{ [ERROR_BOUNDARY_ATTR]: ErrorBoundaryKind.NotFound }}
     >
       <DocumentErrorBoundaryMarker kind={ErrorBoundaryKind.NotFound} />
-      <SuppressSiteScripts reason="not-found" />
       <h1 className="text-3xl font-semibold tracking-tight">Product not found</h1>
       <p className="text-ink/75">
         No matching product id. Nested not-found keeps the shop shell layout.
-        SiteScripts stays in the layout but is exception-handled (suppressed).
+        SiteScripts skips mounting because html[data-error-boundary] is set.
       </p>
       <Link
         href="/products"

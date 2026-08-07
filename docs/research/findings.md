@@ -34,7 +34,7 @@ Sources: [not-found.js docs](https://nextjs.org/docs/app/api-reference/file-conv
 | R4 | `global-not-found` unmatched behavior | Still **experimental** in Next 16. With file + `experimental.globalNotFound: true`, unmatched URLs render **Global not found**, status **404**, bypass shop layout. Soft `next/link` from this surface does not remount the app — use hard `<a href>`. |
 | R5 | Does segment `error.tsx` catch same-segment layout errors? | **No.** `/lab/error-layout` layout throw bubbled to **root** `app/error.tsx` (“Something went wrong”), not a same-folder boundary. |
 | R6 | Product `notFound()` — shell + metadata | `/products/999` → nested products not-found UI, **shop header/footer kept**, HTTP **404**, robots **noindex** present. |
-| R7 | Analytics on error/404 | **Policy: layout mount + exception gate.** `SiteScripts` lives in `(shop)/layout` after footer. Happy path → debug `RENDERED` + stubs. Product 404/error → `SuppressSiteScripts` → debug `SUPPRESSED` + no stubs (shell kept). Lab / `global-not-found` / `global-error` → no SiteScripts tree. |
+| R7 | Analytics on error/404 | **Policy: layout mount + `data-error-boundary` gate.** `SiteScripts` lives in `(shop)/layout` after footer and watches `html[data-error-boundary]`. Happy path → debug `RENDERED` + stubs. Product 404/error → marker sets attribute → debug `SUPPRESSED` + no stubs (shell kept). Lab / `global-not-found` / `global-error` → no SiteScripts tree. |
 | R8 | Streaming status for not-found | Observed **404** for `/products/999` and unmatched routes in both `next dev` and `next start` Playwright runs. |
 
 ## S1–S10 matrix
@@ -49,7 +49,7 @@ Sources: [not-found.js docs](https://nextjs.org/docs/app/api-reference/file-conv
 | S6 Nested 404 meta | Pass (UI/shell/robots); **title override not reliable** (R3) |
 | S7 Catch-all 404 | Pass — segment not-found UI |
 | S8 Meta failure | Pass — `generateMetadata` throw → root error boundary |
-| S9 Analytics | Pass — shop debug `RENDERED` + stubs on happy path; debug `SUPPRESSED` + no stubs on product 404/boom; no SiteScripts tree on lab errors / unmatched |
+| S9 Analytics | Pass — shop debug `RENDERED` + stubs on happy path; debug `SUPPRESSED` + `data-error-boundary=…` on product 404/boom; no SiteScripts tree on lab errors / unmatched |
 | S10 globalNotFound flag | Flag set explicitly in `next.config.ts`; still experimental per docs. File+flag path used for unmatched 404. |
 
 ## Practical takeaways
@@ -59,5 +59,5 @@ Sources: [not-found.js docs](https://nextjs.org/docs/app/api-reference/file-conv
 3. Treat **`global-not-found.tsx` as experimental** on Next 16 — enable the flag consciously; prefer a **hard `<a>`** for escape links.
 4. Intentional throw routes need **`dynamic = 'force-dynamic'`** to avoid build prerender failures.
 5. Use **`e2e:prod`** for error-boundary confidence (dev overlays can differ).
-6. Prefer **layout-level `SiteScripts` after footer** plus an explicit **`SuppressSiteScripts` gate** on nested 404/error when suppression is required but the shop shell must remain.
-7. Use **`data-error-boundary`** on global `<html>`; for segment surfaces, use **`DocumentErrorBoundaryMarker`** so the same document-level hook is available to CSS/analytics/debug tools.
+6. Prefer **layout-level `SiteScripts` after footer** that **suppress when `html[data-error-boundary]` is set** (via `DocumentErrorBoundaryMarker` on segment failure surfaces). Use the debug window to verify RENDERED vs SUPPRESSED.
+7. Use **`data-error-boundary`** on global `<html>`; for segment surfaces, use **`DocumentErrorBoundaryMarker`** so the same document-level hook drives CSS/analytics/debug tools.
