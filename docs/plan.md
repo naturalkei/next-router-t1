@@ -46,6 +46,54 @@ next.js v16 기준 **에러 페이지 처리 시 metadata 구성과 레이아웃
   * E2E: Playwright (`@playwright/test`)
 * 타입스크립트 사용 (strict)
 * 앱 패키지 경로 예시: `apps/web` (turborepo monorepo)
+* Conventional Commits (아래 절)
+* 작업 흐름: GitHub Issue → 이슈 브랜치 → 구현·검증 → PR 병합 (아래 절, `.cursor/rules`와 동일)
+
+### Conventional Commits
+
+형식: `<type>(optional-scope): <description>`
+
+| type | 용도 |
+| --- | --- |
+| `feat` | 기능·라우트·UI 추가 |
+| `fix` | 버그 수정 |
+| `docs` | plan, research, README |
+| `style` | 포맷만 (동작 변경 없음) |
+| `refactor` | 동작 동일 구조 변경 |
+| `test` | vitest / Playwright |
+| `chore` | 툴링, 의존성, 설정 |
+| `ci` | CI 워크플로 |
+| `perf` | 성능 |
+
+* description: 명령형·마침표 없음 (예: `add shop product list`)
+* scope 예: `web`, `e2e`, `lab`, `seo`, `turbo`
+* 이슈 연결: 완료 시 `Closes #N`, 부분 작업은 `Refs #N`
+* `main` 병합은 **squash** 하여 히스토리를 Conventional Commit에 맞춤
+
+```text
+feat(web): add product detail not-found metadata
+fix(e2e): assert nested 404 title override
+docs: add playwright e2e scenarios to plan
+chore(turbo): scaffold pnpm workspace
+```
+
+### GitHub Issue 기반 작업 시나리오
+
+모든 작업은 이슈 없이 `main`에 직접 커밋하지 않는다. Cursor 규칙: `.cursor/rules/github-issue-workflow.mdc`.
+
+```text
+이슈 생성 (gh) → 이슈 브랜치 → 구현·커밋 → 검증 (lint/vitest/e2e) → PR → squash merge → 이슈 close
+```
+
+| 단계 | 명령 / 행동 |
+| --- | --- |
+| 1. 이슈 | `gh issue create --title "<type>: <요약>" --body "..."` |
+| 2. 브랜치 | `gh issue develop N --checkout` (불가 시 `git checkout -b <type>/N-slug`) |
+| 3. 구현 | Conventional Commits + `Closes #N` / `Refs #N` |
+| 4. 검증 | 변경 범위에 맞는 lint / vitest / Playwright |
+| 5. PR·병합 | `gh pr create` → `gh pr merge --squash` |
+
+구현 단계(Scaffold → Research)도 **단계마다 이슈를 쪼개** 위 시나리오로 진행한다.
 
 ### 참고: Next.js v16 특수 파일 전제 (리서치 시작점)
 
@@ -62,6 +110,11 @@ next.js v16 기준 **에러 페이지 처리 시 metadata 구성과 레이아웃
 
 ```text
 .
+├── .cursor/
+│   └── rules/               # Cursor 프로젝트 규칙 (alwaysApply)
+│       ├── github-issue-workflow.mdc
+│       ├── conventional-commits.mdc
+│       └── code-style.mdc
 ├── apps/
 │   └── web/                 # next.js app (App Router)
 │       ├── app/
@@ -257,6 +310,8 @@ pnpm --filter web e2e:prod     # build + next start 기준 (status/SEO 실측)
 
 ## 구현 단계
 
+각 단계는 **별도 GitHub 이슈 + 이슈 브랜치 + PR(squash merge)** 로 진행한다.
+
 1. **Scaffold** — turborepo + pnpm + `apps/web` (next 16) + tailwindcss v4 (`@tailwindcss/postcss`) + eslint flat config + vitest + Playwright
 2. **Shop shell** — root layout, (shop) layout, 홈 / 상품 리스트 / 상세 + 더미 데이터 (Tailwind 유틸리티로 UI)
 3. **SEO baseline** — `metadataBase`, robots, sitemap, JSON-LD, GA4 stub
@@ -272,6 +327,7 @@ pnpm --filter web e2e:prod     # build + next start 기준 (status/SEO 실측)
 * Playwright E2E 스위트 (S1–S10) + SEO/layout 헬퍼
 * `docs/research/*.md` — 시나리오별 실측 결과
 * 권장 패턴 요약 (예: 샵 layout 유지형 nested not-found + `robots: noindex`, global-error는 `<title>`만)
+* Cursor 규칙 (이슈 워크플로 · Conventional Commits · 코드 스타일)
 
 ## 범위 밖 (초기)
 
