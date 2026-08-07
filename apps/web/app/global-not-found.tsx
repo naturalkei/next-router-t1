@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -19,10 +18,15 @@ export default function GlobalNotFound() {
           <h1 className="text-3xl font-semibold tracking-tight">Global not found</h1>
           <p className="text-ink/75">
             Enabled only when experimental.globalNotFound is true. Bypasses normal layouts.
+            Soft client navigation from this document is unreliable — home uses a hard link.
           </p>
-          <Link href="/" data-testid="not-found-home" className="w-fit text-accent underline-offset-4 hover:underline">
+          <a
+            href="/"
+            data-testid="not-found-home"
+            className="w-fit text-accent underline-offset-4 hover:underline"
+          >
             Return home
-          </Link>
+          </a>
         </main>
       </body>
     </html>

@@ -274,7 +274,7 @@ e2e/
 | --- | --- | --- |
 | S1 happy SEO | `shop.seo.spec.ts` | `/`·`/products/1` — `response.ok()`, title template, OG, Product/ItemList JSON-LD, header/footer present |
 | S2 product 404 | `shop.not-found.spec.ts` | `/products/999` — status 404 (or documented streaming behavior), not-found UI, `robots` noindex (after policy), shop shell kept |
-| S3 unmatched | `unmatched.spec.ts` | `/this-does-not-exist` — root / global not-found UI·title, whether layout is skipped |
+| S3 unmatched | `unmatched.spec.ts` | `/this-does-not-exist` — root / global not-found UI·title, whether layout is skipped; hard home CTA remounts shop welcome |
 | S4 page error | `lab.error.spec.ts` | `/lab/nested/boom` — error UI, nested layout kept, `<title>` (or alternative), `retry` click recovery |
 | S5 layout error | `lab.error.spec.ts` | `/lab/error-layout` — parent error or `global-error` UI, own `html`/`body`, no shop shell |
 | S6 nested 404 meta | `lab.not-found.spec.ts` | `/lab/nested/missing` — whether nested not-found title/description override parent |
