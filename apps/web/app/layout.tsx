@@ -1,8 +1,5 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import { AnalyticsStub } from '@/src/components/analytics-stub'
-import { JsonLd } from '@/src/components/json-ld'
-import { buildOrganizationJsonLd } from '@/src/lib/json-ld'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/src/lib/site'
 import './globals.css'
 
@@ -36,8 +33,6 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="ko">
       <body className="min-h-screen bg-paper font-sans text-ink antialiased">
-        <JsonLd data={buildOrganizationJsonLd()} />
-        <AnalyticsStub />
         {children}
       </body>
     </html>
