@@ -1,9 +1,10 @@
 'use client'
 
 import { useLayoutEffect, useState } from 'react'
+
 import { AnalyticsStub } from '@/src/components/analytics-stub'
-import { useSiteScriptsPolicy } from '@/src/components/site-scripts-policy'
 import { buildOrganizationJsonLd } from '@/src/lib/json-ld'
+import { useSiteScriptsPolicy } from '@/src/components/site-scripts-policy'
 
 const ORG_JSON_LD_ID = 'organization-json-ld'
 
@@ -45,11 +46,11 @@ export function SiteScripts() {
     <div data-testid="site-scripts-root" data-site-scripts-status={status}>
       {scriptsMounted
         ? (
-            <>
-              <OrganizationJsonLdStub />
-              <AnalyticsStub />
-            </>
-          )
+          <>
+            <OrganizationJsonLdStub />
+            <AnalyticsStub />
+          </>
+        )
         : null}
 
       <aside
