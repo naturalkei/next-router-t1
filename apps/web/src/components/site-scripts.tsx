@@ -1,6 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useState } from 'react'
+
 import { AnalyticsStub } from '@/src/components/analytics-stub'
 import { ERROR_BOUNDARY_ATTR } from '@/src/lib/error-boundary'
 import { buildOrganizationJsonLd } from '@/src/lib/json-ld'
@@ -69,11 +70,11 @@ export function SiteScripts() {
     <div data-testid="site-scripts-root" data-site-scripts-status={status}>
       {scriptsMounted
         ? (
-            <>
-              <OrganizationJsonLdStub />
-              <AnalyticsStub />
-            </>
-          )
+          <>
+            <OrganizationJsonLdStub />
+            <AnalyticsStub />
+          </>
+        )
         : null}
 
       <aside
