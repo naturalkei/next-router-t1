@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect } from 'react'
+import { DocumentErrorBoundaryMarker } from '@/src/components/document-error-boundary-marker'
+import { ERROR_BOUNDARY_ATTR, ErrorBoundaryKind } from '@/src/lib/error-boundary'
 
 type ErrorPageProps = {
   error: Error & { digest?: string }
@@ -14,7 +16,11 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
   }, [error])
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-16">
+    <main
+      className="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-16"
+      {...{ [ERROR_BOUNDARY_ATTR]: ErrorBoundaryKind.Error }}
+    >
+      <DocumentErrorBoundaryMarker kind={ErrorBoundaryKind.Error} />
       <title>Something went wrong | Next Router Lab</title>
       <h1 className="text-3xl font-semibold tracking-tight">Something went wrong</h1>
       <p className="text-ink/75">

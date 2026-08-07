@@ -13,11 +13,13 @@ test.describe('S4 / S5 error boundaries', () => {
     await page.goto('/products/boom')
     await expect(page.getByRole('heading', { name: 'Product section error' })).toBeVisible()
     await expectShopShell(page)
+    await expect(page.locator('html')).toHaveAttribute('data-error-boundary', 'error')
   })
 
   test('S5 layout error bubbles to root error UI', async ({ page }) => {
     await page.goto('/lab/error-layout')
     await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible()
     await expect(page.getByTestId('error-retry')).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-error-boundary', 'error')
   })
 })

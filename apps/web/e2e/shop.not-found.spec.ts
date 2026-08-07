@@ -11,5 +11,10 @@ test.describe('S2 product 404', () => {
     await expect(page.getByTestId('not-found-home')).toBeVisible()
     expect(await getTitle(page)).toMatch(/Product not found/i)
     await expectRobotsNoIndex(page)
+    await expect(page.locator('html')).toHaveAttribute('data-error-boundary', 'not-found')
+    await expect(page.getByTestId('error-boundary-marker')).toHaveAttribute(
+      'data-error-boundary',
+      'not-found',
+    )
   })
 })

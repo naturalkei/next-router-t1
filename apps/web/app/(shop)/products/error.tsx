@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 import { useEffect } from 'react'
+import { DocumentErrorBoundaryMarker } from '@/src/components/document-error-boundary-marker'
 import { SuppressSiteScripts } from '@/src/components/suppress-site-scripts'
+import { ERROR_BOUNDARY_ATTR, ErrorBoundaryKind } from '@/src/lib/error-boundary'
 
 type ProductsErrorProps = {
   error: Error & { digest?: string }
@@ -15,7 +17,11 @@ export default function ProductsError({ error, retry }: ProductsErrorProps) {
   }, [error])
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-16">
+    <main
+      className="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-16"
+      {...{ [ERROR_BOUNDARY_ATTR]: ErrorBoundaryKind.Error }}
+    >
+      <DocumentErrorBoundaryMarker kind={ErrorBoundaryKind.Error} />
       <SuppressSiteScripts reason="error" />
       <title>Product error | Next Router Lab</title>
       <h1 className="text-3xl font-semibold tracking-tight">Product section error</h1>

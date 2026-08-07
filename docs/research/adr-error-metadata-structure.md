@@ -15,11 +15,11 @@ E-commerce App Router apps need consistent SEO on happy paths and predictable UX
 ```text
 app/
   layout.tsx              # metadataBase, title.template only (no tracking scripts)
-  error.tsx               # client; <title> only; retry CTA
-  global-error.tsx        # own html/body + globals.css + <title>
-  not-found.tsx           # root fallback UI + robots noindex (when used)
-  # Prefer omitting global-not-found.tsx unless multi-root-layout needs it.
-  # If present on Next 16.3, unmatched routes may use it automatically.
+  error.tsx               # client; <title>; DocumentErrorBoundaryMarker (kind=error)
+  global-error.tsx        # own html/body + globals.css + <title>; html[data-error-boundary=global-error]
+  not-found.tsx           # root fallback UI + robots noindex; DocumentErrorBoundaryMarker (kind=not-found)
+  global-not-found.tsx    # experimental unmatched 404; html[data-error-boundary=global-not-found]
+  # Keep global-not-found only when multi-root / research needs it; still experimental in Next 16.
   (shop)/
     layout.tsx            # header/footer + SiteScriptsPolicyProvider + SiteScripts (after footer)
     products/
@@ -35,7 +35,13 @@ app/
 | Happy paths | `metadata` / `generateMetadata` on page + layout merge |
 | Segment 404 UI | Export `robots: { index: false }` on `not-found.tsx`; **do not depend on title override** for nested `notFound()` |
 | `error.tsx` / `global-error.tsx` | React `<title>`; no Metadata API |
-| Unmatched URL | Explicitly choose root `not-found` **or** `global-not-found`; verify behavior per Next version before release |
+| Unmatched URL | Prefer root `not-found` for production simplicity; use experimental `global-not-found` only when multi-root layouts require it — enable `experimental.globalNotFound` and verify per Next version |
+
+### `data-error-boundary`
+
+* **Globals** (`global-error`, `global-not-found`): set `data-error-boundary` on the owned `<html>` (values `global-error` / `global-not-found`).
+* **Segment** (`error`, `not-found`): cannot own `<html>`; use `DocumentErrorBoundaryMarker` to set/clear the same attribute on `document.documentElement`, and optionally mirror on the surface root (`<main>`).
+* Use cases: CSS scoping, analytics suppress heuristics, Playwright assertions, debug tooling.
 
 ### Analytics / JSON-LD
 
