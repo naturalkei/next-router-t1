@@ -6,7 +6,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export const baseConfig = defineConfig([
-  { ignores: ['dist', '.next', 'coverage', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', '.next', 'coverage', 'playwright-report', 'test-results', 'next-env.d.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
