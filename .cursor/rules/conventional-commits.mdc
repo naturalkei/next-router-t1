@@ -1,0 +1,56 @@
+---
+description: Conventional Commits 메시지 형식 (타입, 스코프, 본문, 이슈 참조)
+alwaysApply: true
+---
+
+# Conventional Commits
+
+형식: `<type>(optional-scope): <description>`
+
+## Type
+
+| type | 용도 |
+| --- | --- |
+| `feat` | 기능·라우트·UI 추가 |
+| `fix` | 버그 수정 |
+| `docs` | plan, research, README |
+| `style` | 포맷만 (동작 변경 없음) |
+| `refactor` | 동작 동일 구조 변경 |
+| `test` | vitest / Playwright |
+| `chore` | 툴링, 의존성, 설정 |
+| `ci` | CI 워크플로 |
+| `perf` | 성능 |
+
+## 규칙
+
+- description: 명령형, 소문자 시작 권장, 마침표 없음 (`add shop product list`)
+- scope(선택): `web`, `e2e`, `lab`, `seo`, `turbo` 등
+- 본문: **why** 중심, 필요 시만
+- Breaking change: footer에 `BREAKING CHANGE: ...` 또는 `type!:`
+- 이슈: `Closes #N` (완료) / `Refs #N` (진행·부분)
+
+## 예시
+
+```text
+feat(web): add product detail not-found metadata
+fix(e2e): assert nested 404 title override
+docs: add playwright e2e scenarios to plan
+chore(turbo): scaffold pnpm workspace
+test(lab): cover S4 page error boundary
+```
+
+```bash
+git commit -m "$(cat <<'EOF'
+feat(web): add nested not-found for products
+
+Keep shop shell on missing product IDs and set robots noindex.
+
+Closes #12
+EOF
+)"
+```
+
+## 금지
+
+- `update`, `wip`, `fix stuff` 같은 비유형 메시지
+- 한 커밋에 무관한 여러 type 혼재 (쪼개서 커밋)
