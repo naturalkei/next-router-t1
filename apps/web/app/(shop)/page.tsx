@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { JsonLd } from '@/src/components/json-ld'
+import { SiteScripts } from '@/src/components/site-scripts'
 import { buildItemListJsonLd } from '@/src/lib/json-ld'
 import { listProducts } from '@/src/lib/products'
 
@@ -21,6 +22,7 @@ export default function HomePage() {
 
   return (
     <>
+      <SiteScripts />
       <JsonLd data={buildItemListJsonLd(products)} />
       <main className="mx-auto flex max-w-5xl flex-col gap-10 px-6 py-16">
         <section className="max-w-2xl space-y-4">

@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { JsonLd } from '@/src/components/json-ld'
+import { SiteScripts } from '@/src/components/site-scripts'
 import { buildProductJsonLd } from '@/src/lib/json-ld'
 import { formatPrice, getProduct } from '@/src/lib/products'
 
@@ -62,6 +63,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <>
+      <SiteScripts />
       <JsonLd data={buildProductJsonLd(product)} />
       <main className="mx-auto grid max-w-5xl gap-10 px-6 py-16 md:grid-cols-2">
         <Image

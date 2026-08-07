@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { JsonLd } from '@/src/components/json-ld'
+import { SiteScripts } from '@/src/components/site-scripts'
 import { buildItemListJsonLd } from '@/src/lib/json-ld'
 import { formatPrice, listProducts } from '@/src/lib/products'
 
@@ -20,6 +21,7 @@ export default function ProductsPage() {
 
   return (
     <>
+      <SiteScripts />
       <JsonLd data={buildItemListJsonLd(products)} />
       <main className="mx-auto max-w-5xl px-6 py-16">
         <div className="mb-10 max-w-2xl space-y-3">
