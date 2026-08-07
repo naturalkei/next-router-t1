@@ -17,7 +17,7 @@ Built around a simple e-commerce sample site, with both happy-path and intention
 | R1 | Because `error.tsx` is a Client Component, can it not export `metadata` / `generateMetadata`? Is React `<title>` the alternative? | `/lab/error/*` + head snapshot |
 | R2 | Does `global-error.tsx` replace the root layout and therefore need its own `<html>` / `<body>`? What about global CSS, fonts, and theme? | Trigger `/lab/global-error` |
 | R3 | When do root / nested `not-found.tsx` `metadata` · `generateMetadata` apply? (including nested + `notFound()`) | `/lab/not-found/*` |
-| R4 | With `global-not-found` (experimental) enabled, what are metadata and layout for unmatched URLs? | Non-existent URL |
+| R4 | With `global-not-found` (experimental since 15.4 — **still experimental in Next 16**), what are metadata and layout for unmatched URLs? Can `<html data-error-boundary>` be mirrored on segment `error` / `not-found`? | Non-existent URL + document attribute checks |
 | R5 | Does a segment `error.tsx` fail to catch errors from the same-segment `layout.tsx`? | layout throw vs page throw |
 | R6 | On product detail `notFound()`, does the parent layout (header/footer) stay, while title/robots are overridden? | `/products/[id]` missing ID |
 | R7 | On error/404 pages, should GA4 / ecommerce pixel / Organization JSON-LD load with the shell, or skip? **Policy:** mount `SiteScripts` in `(shop)/layout.tsx` **after footer**. Happy path → **RENDERED**; shop nested `not-found` / `error` call `SuppressSiteScripts` → **SUPPRESSED** (scripts skipped, debug window stays). Outside shop shell (`/lab/*`, `global-error`, `global-not-found`) → SiteScripts tree absent. | Script + debug-window checks on S1·S2·S9 vs S3·S4·S5 |
@@ -100,11 +100,13 @@ Implementation phases (Scaffold → Research) also **split into separate issues*
 | File | Role | metadata API | Layout |
 | --- | --- | --- | --- |
 | `error.tsx` | Segment runtime error boundary (Client) | Unsupported → React `<title>`, etc. | **Same-segment layout kept** (layout’s own errors bubble up) |
-| `global-error.tsx` | Root layout/template errors (Client) | Unsupported → React `<title>` | **Replaces** root layout; own `html`/`body` required |
-| `not-found.tsx` | `notFound()` / (at root) unmatched | `metadata` / `generateMetadata` allowed (measure nested support) | **Nearest layout tree kept** |
-| `global-not-found.tsx` | Global unmatched 404 (experimental) | `metadata` supported | Normal render **skipped**; own `html`/`body` |
+| `global-error.tsx` | Root layout/template errors (Client) — **stable since 13.1** | Unsupported → React `<title>` | **Replaces** root layout; own `html`/`body` required; set `data-error-boundary="global-error"` on `<html>` |
+| `not-found.tsx` | `notFound()` / (root fallback when global-not-found unused) | `metadata` / `generateMetadata` allowed (measure nested support) | **Nearest layout tree kept**; mark via `DocumentErrorBoundaryMarker` (cannot own `<html>`) |
+| `global-not-found.tsx` | Unmatched global 404 — **experimental since 15.4, still experimental in Next 16** | `metadata` supported | Normal render **skipped**, own `html`/`body`; set `data-error-boundary="global-not-found"` on `<html>` |
 
-> `globalNotFound` requires `experimental.globalNotFound: true` in `next.config`. This project includes on/off comparison scenarios.
+> `globalNotFound` requires `next.config` `experimental.globalNotFound: true` per docs. This project enables the flag and keeps on/off notes in research. Soft `Link` from `global-not-found` is unreliable — use hard `<a>`.
+>
+> **`data-error-boundary`:** globals declare it on `<html>`; segment `error` / `not-found` use a client marker on `document.documentElement` (+ optional surface root attribute).
 
 ## Monorepo structure (draft)
 
@@ -174,9 +176,9 @@ Research-only routes live under `/lab`, separate from product routes, so experim
 app/
 ├── layout.tsx                 # root: html/body, default metadata (no analytics / org JSON-LD)
 ├── error.tsx                  # root segment error
-├── global-error.tsx           # root layout failure handling
-├── not-found.tsx              # root 404 (+ unmatched when global-not-found unused)
-├── global-not-found.tsx       # experimental comparison
+├── global-error.tsx           # root layout failure; html[data-error-boundary=global-error]
+├── not-found.tsx              # root 404 (+ unmatched when global-not-found unused); DocumentErrorBoundaryMarker
+├── global-not-found.tsx       # experimental unmatched 404; html[data-error-boundary=global-not-found]
 ├── (shop)/
 │   ├── layout.tsx             # header/footer + SiteScripts (after footer) + policy provider
 │   ├── page.tsx               # /
@@ -220,14 +222,14 @@ app/
 | --- | --- | --- | --- |
 | S1 happy SEO | `/`, `/products/1` | — | title template merge, OG, JSON-LD |
 | S2 product 404 | `/products/999` | `notFound()` | UI, status, robots, layout (header) kept |
-| S3 unmatched | `/this-does-not-exist` | route miss | root not-found vs global-not-found |
+| S3 unmatched | `/this-does-not-exist` | route miss | global-not-found (experimental); `html[data-error-boundary]`; hard home CTA |
 | S4 page error | `/lab/nested/boom` | throw in page | nested `error.tsx`, layout kept, `<title>` |
 | S5 layout error | `/lab/error-layout` | throw in layout | parent `error` / `global-error`, html redefined |
 | S6 nested 404 meta | `/lab/nested/missing` | `notFound()` | whether nested `not-found` metadata applies |
 | S7 catch-all 404 | `/lab/catch-all/any/path` | catch-all → `notFound()` | per-segment 404 UI forced |
 | S8 meta failure | `/lab/metadata/broken` | `generateMetadata` throw | fallback / error boundary relationship |
 | S9 ads · analytics | S1·S2 + boom vs S3·S4·S5 | — | shop layout: debug `RENDERED` + stubs on happy path; debug `SUPPRESSED` + no stubs on product 404/error; no SiteScripts tree outside shop shell |
-| S10 globalNotFound flag | S3 + config on/off | experimental | docs vs measured difference |
+| S10 globalNotFound flag | S3 + config | experimental (still in Next 16) | docs vs measured; flag on in this lab |
 
 ### D. Automated tests
 
