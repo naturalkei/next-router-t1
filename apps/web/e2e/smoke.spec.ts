@@ -36,3 +36,18 @@ test('seo baseline: title, json-ld, analytics stubs, robots and sitemap', async 
   expect(sitemap.ok()).toBeTruthy()
   expect(await sitemap.text()).toContain('/products/1')
 })
+
+test('product not-found keeps shop shell', async ({ page }) => {
+  const response = await page.goto('/products/999')
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('heading', { name: 'Product not found' })).toBeVisible()
+  await expect(page.getByTestId('site-header')).toBeVisible()
+  await expect(page.getByTestId('not-found-home')).toBeVisible()
+})
+
+test('product page error shows nested error boundary', async ({ page }) => {
+  await page.goto('/products/boom')
+  await expect(page.getByRole('heading', { name: 'Product section error' })).toBeVisible()
+  await expect(page.getByTestId('site-header')).toBeVisible()
+  await expect(page.getByTestId('error-retry')).toBeVisible()
+})
