@@ -12,26 +12,24 @@ test.describe('S9 analytics stubs', () => {
     )
   })
 
-  test('product not-found suppresses SiteScripts with debug window', async ({ page }) => {
+  test('product not-found suppresses SiteScripts via data-error-boundary', async ({ page }) => {
     await page.goto('/products/999')
-    await expect(page.getByTestId('site-scripts-suppress')).toHaveAttribute(
-      'data-site-scripts-suppress',
-      'not-found',
-    )
+    await expect(page.locator('html')).toHaveAttribute('data-error-boundary', 'not-found')
     await expect(page.getByTestId('site-scripts-debug-status')).toHaveText('SUPPRESSED')
-    await expect(page.getByTestId('site-scripts-debug-reason')).toContainText('not-found')
+    await expect(page.getByTestId('site-scripts-debug-reason')).toHaveText(
+      'data-error-boundary=not-found',
+    )
     await expect(page.locator('script#ga4-stub')).toHaveCount(0)
     await expect(page.locator('script#ecommerce-pixel-stub')).toHaveCount(0)
   })
 
-  test('product segment error suppresses SiteScripts with debug window', async ({ page }) => {
+  test('product segment error suppresses SiteScripts via data-error-boundary', async ({ page }) => {
     await page.goto('/products/boom')
-    await expect(page.getByTestId('site-scripts-suppress')).toHaveAttribute(
-      'data-site-scripts-suppress',
-      'error',
-    )
+    await expect(page.locator('html')).toHaveAttribute('data-error-boundary', 'error')
     await expect(page.getByTestId('site-scripts-debug-status')).toHaveText('SUPPRESSED')
-    await expect(page.getByTestId('site-scripts-debug-reason')).toContainText('error')
+    await expect(page.getByTestId('site-scripts-debug-reason')).toHaveText(
+      'data-error-boundary=error',
+    )
     await expect(page.locator('script#ga4-stub')).toHaveCount(0)
   })
 

@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useEffect } from 'react'
 import { DocumentErrorBoundaryMarker } from '@/src/components/document-error-boundary-marker'
-import { SuppressSiteScripts } from '@/src/components/suppress-site-scripts'
 import { ERROR_BOUNDARY_ATTR, ErrorBoundaryKind } from '@/src/lib/error-boundary'
 
 type ProductsErrorProps = {
@@ -22,12 +21,11 @@ export default function ProductsError({ error, retry }: ProductsErrorProps) {
       {...{ [ERROR_BOUNDARY_ATTR]: ErrorBoundaryKind.Error }}
     >
       <DocumentErrorBoundaryMarker kind={ErrorBoundaryKind.Error} />
-      <SuppressSiteScripts reason="error" />
       <title>Product error | Next Router Lab</title>
       <h1 className="text-3xl font-semibold tracking-tight">Product section error</h1>
       <p className="text-ink/75">
         The products segment hit an error boundary. Shop chrome should still be visible.
-        SiteScripts stays in the layout but is exception-handled (suppressed).
+        SiteScripts skips mounting because html[data-error-boundary] is set.
       </p>
       {error.digest ? (
         <p className="text-sm text-ink/50">Digest: {error.digest}</p>

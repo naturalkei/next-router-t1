@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (based on `docs/research/findings.md`, Next.js 16.3.0 sample) — updated for layout-level SiteScripts + suppress gate
+Accepted (based on `docs/research/findings.md`, Next.js 16.3.0 sample) — layout SiteScripts suppressed by `data-error-boundary`
 
 ## Context
 
@@ -21,10 +21,10 @@ app/
   global-not-found.tsx    # experimental unmatched 404; html[data-error-boundary=global-not-found]
   # Keep global-not-found only when multi-root / research needs it; still experimental in Next 16.
   (shop)/
-    layout.tsx            # header/footer + SiteScriptsPolicyProvider + SiteScripts (after footer)
+    layout.tsx            # header/footer + SiteScripts (after footer; watches html[data-error-boundary])
     products/
-      error.tsx           # SuppressSiteScripts reason="error"
-      not-found.tsx       # SuppressSiteScripts reason="not-found" + robots noindex
+      error.tsx           # DocumentErrorBoundaryMarker kind=error
+      not-found.tsx       # DocumentErrorBoundaryMarker kind=not-found + robots noindex
       [id]/page.tsx      # notFound() / intentional boom throw
 ```
 
@@ -41,13 +41,14 @@ app/
 
 * **Globals** (`global-error`, `global-not-found`): set `data-error-boundary` on the owned `<html>` (values `global-error` / `global-not-found`).
 * **Segment** (`error`, `not-found`): cannot own `<html>`; use `DocumentErrorBoundaryMarker` to set/clear the same attribute on `document.documentElement`, and optionally mirror on the surface root (`<main>`).
-* Use cases: CSS scoping, analytics suppress heuristics, Playwright assertions, debug tooling.
+* **SiteScripts** observes `html[data-error-boundary]` (MutationObserver) and **skips mounting** analytics / org JSON-LD while the attribute is set — single signal for failure surfaces.
+* Use cases: CSS scoping, analytics suppress, Playwright assertions, debug tooling.
 
 ### Analytics / JSON-LD
 
-* Mount Organization JSON-LD + analytics stubs via **`SiteScripts` in `(shop)/layout.tsx` after `SiteFooter`** (shared near-body-end placement).
-* On shop nested failure surfaces, mount **`SuppressSiteScripts`** from `not-found.tsx` / `error.tsx` so the layout-owned scripts are **exception-handled** (not injected) while the debug window remains visible.
-* Debug window (`data-testid="site-scripts-debug"`) shows `RENDERED` vs `SUPPRESSED` and the reason — research UX for S9/R7.
+* Mount Organization JSON-LD + analytics stubs via **`SiteScripts` in `(shop)/layout.tsx` after `SiteFooter`**.
+* Exception handling: when `DocumentErrorBoundaryMarker` (or a global document) sets `data-error-boundary`, SiteScripts stays mounted for the debug window but **does not inject** stubs.
+* Debug window shows `RENDERED` vs `SUPPRESSED` and `data-error-boundary=<kind>` — research UX for S9/R7.
 * When the shop layout is not in the tree (`/lab/*`, `global-error`, `global-not-found`), SiteScripts (and the debug window) are absent entirely.
 * Escape links from `global-not-found` must use **hard navigation** (`<a href>`). Soft `next/link` updates the URL without remounting the App Router tree.
 
@@ -63,4 +64,4 @@ app/
 * Catalog 404 UX stays on-brand (shop shell) with an explicit tracking suppress path.
 * Nested not-found SEO titles may fall back to root defaults — compensate with visible H1 + noindex.
 * Adding `global-not-found.tsx` is a product decision, not a free default, on Next 16.3.
-* Layout-owned scripts need an explicit suppress signal; page-slot replacement alone is not enough.
+* Layout-owned scripts suppress via `html[data-error-boundary]`; page-slot replacement alone is not enough.
