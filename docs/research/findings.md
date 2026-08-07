@@ -12,7 +12,7 @@ Measured against `apps/web` with Playwright (`e2e` / `e2e:prod`) on 2026-08-07.
 | R4 | `global-not-found` unmatched behavior | With `app/global-not-found.tsx` present on **Next.js 16.3.0**, unmatched URLs (`/this-does-not-exist`) rendered **Global not found** with its metadata **even without** setting `experimental.globalNotFound: true` in `next.config`. Status **404**. Bypasses shop layout. |
 | R5 | Does segment `error.tsx` catch same-segment layout errors? | **No.** `/lab/error-layout` layout throw bubbled to **root** `app/error.tsx` (“Something went wrong”), not a same-folder boundary. |
 | R6 | Product `notFound()` — shell + metadata | `/products/999` → nested products not-found UI, **shop header/footer kept**, HTTP **404**, robots **noindex** present. |
-| R7 | Analytics on error/404 | **Policy: suppress.** Page-level `SiteScripts` (org JSON-LD + analytics stubs) load on happy-path shop pages only. Product 404 / segment error / lab page·layout error do **not** include stubs; `global-not-found` / `global-error` also omit them. Layout-preserved shells stay without tracking. |
+| R7 | Analytics on error/404 | **Policy: layout mount + exception gate.** `SiteScripts` lives in `(shop)/layout` after footer. Happy path → debug `RENDERED` + stubs. Product 404/error → `SuppressSiteScripts` → debug `SUPPRESSED` + no stubs (shell kept). Lab / `global-not-found` / `global-error` → no SiteScripts tree. |
 | R8 | Streaming status for not-found | Observed **404** for `/products/999` and unmatched routes in both `next dev` and `next start` Playwright runs. |
 
 ## S1–S10 matrix
@@ -27,7 +27,7 @@ Measured against `apps/web` with Playwright (`e2e` / `e2e:prod`) on 2026-08-07.
 | S6 Nested 404 meta | Pass (UI/shell/robots); **title override not reliable** (R3) |
 | S7 Catch-all 404 | Pass — segment not-found UI |
 | S8 Meta failure | Pass — `generateMetadata` throw → root error boundary |
-| S9 Analytics | Pass — stubs present on happy path; **absent** on product 404, product boom, lab page/layout error, and document-replacement surfaces |
+| S9 Analytics | Pass — shop debug `RENDERED` + stubs on happy path; debug `SUPPRESSED` + no stubs on product 404/boom; no SiteScripts tree on lab errors / unmatched |
 | S10 globalNotFound flag | **Surprise:** file presence alone activated global unmatched handling on 16.3; flag-off comparison needs removing the file or explicit config matrix in a follow-up |
 
 ## Practical takeaways
@@ -37,4 +37,4 @@ Measured against `apps/web` with Playwright (`e2e` / `e2e:prod`) on 2026-08-07.
 3. Treat **`global-not-found.tsx` as active** once the file exists on this Next version — verify before shipping.
 4. Intentional throw routes need **`dynamic = 'force-dynamic'`** to avoid build prerender failures.
 5. Use **`e2e:prod`** for error-boundary confidence (dev overlays can differ).
-6. Put tracking / Organization JSON-LD in **pages**, not layouts that wrap error/not-found, when the product policy is suppression on failure surfaces.
+6. Prefer **layout-level `SiteScripts` after footer** plus an explicit **`SuppressSiteScripts` gate** on nested 404/error when suppression is required but the shop shell must remain. Use the debug window to verify RENDERED vs SUPPRESSED.

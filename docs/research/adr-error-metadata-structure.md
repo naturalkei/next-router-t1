@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted (based on `docs/research/findings.md`, Next.js 16.3.0 sample)
+Accepted (based on `docs/research/findings.md`, Next.js 16.3.0 sample) — updated for layout-level SiteScripts + suppress gate
 
 ## Context
 
-E-commerce App Router apps need consistent SEO on happy paths and predictable UX/SEO on 404/500, without leaking root-layout assumptions into document-replacement boundaries.
+E-commerce App Router apps need consistent SEO on happy paths and predictable UX/SEO on 404/500, without leaking root-layout assumptions into document-replacement boundaries. Tracking scripts should live in a shared shell position (after footer) while still supporting exception handling on nested failure surfaces.
 
 ## Decision
 
@@ -21,13 +21,11 @@ app/
   # Prefer omitting global-not-found.tsx unless multi-root-layout needs it.
   # If present on Next 16.3, unmatched routes may use it automatically.
   (shop)/
-    layout.tsx            # header/footer shell
-    page.tsx              # SiteScripts (org JSON-LD + analytics stubs)
+    layout.tsx            # header/footer + SiteScriptsPolicyProvider + SiteScripts (after footer)
     products/
-      page.tsx            # SiteScripts
-      error.tsx
-      not-found.tsx       # product-context copy + robots noindex
-      [id]/page.tsx      # SiteScripts on success only; notFound() / boom throw
+      error.tsx           # SuppressSiteScripts reason="error"
+      not-found.tsx       # SuppressSiteScripts reason="not-found" + robots noindex
+      [id]/page.tsx      # notFound() / intentional boom throw
 ```
 
 ### Metadata policy
@@ -41,19 +39,21 @@ app/
 
 ### Analytics / JSON-LD
 
-* **Suppress** GA stubs and Organization JSON-LD on 404 and segment server-error surfaces (project S9 / R7 goal).
-* Mount them via page-level `SiteScripts` on happy-path shop pages only — **not** in root or shop layouts that wrap `error.tsx` / `not-found.tsx`.
-* When `notFound()` or a page throw replaces the page slot, tracking scripts drop while the shop shell can remain.
-* `global-error` / `global-not-found` already skip root layout children; page-level placement keeps segment 404/error consistent with that suppression.
+* Mount Organization JSON-LD + analytics stubs via **`SiteScripts` in `(shop)/layout.tsx` after `SiteFooter`** (shared near-body-end placement).
+* On shop nested failure surfaces, mount **`SuppressSiteScripts`** from `not-found.tsx` / `error.tsx` so the layout-owned scripts are **exception-handled** (not injected) while the debug window remains visible.
+* Debug window (`data-testid="site-scripts-debug"`) shows `RENDERED` vs `SUPPRESSED` and the reason — research UX for S9/R7.
+* When the shop layout is not in the tree (`/lab/*`, `global-error`, `global-not-found`), SiteScripts (and the debug window) are absent entirely.
 
 ### Testing
 
 * Playwright matrix S1–S10 under `apps/web/e2e/`
+* S9 asserts debug status + script presence/absence
 * Always run `e2e:prod` for error boundaries
 * Document deviations in `docs/research/` rather than forcing brittle title assertions
 
 ## Consequences
 
-* Catalog 404 UX stays on-brand (shop shell).
+* Catalog 404 UX stays on-brand (shop shell) with an explicit tracking suppress path.
 * Nested not-found SEO titles may fall back to root defaults — compensate with visible H1 + noindex.
 * Adding `global-not-found.tsx` is a product decision, not a free default, on Next 16.3.
+* Layout-owned scripts need an explicit suppress signal; page-slot replacement alone is not enough.
