@@ -1,0 +1,37 @@
+# dependencies
+node_modules
+.pnpm-store
+
+# builds
+dist
+.next
+out
+build
+.turbo
+
+# test / e2e
+coverage
+playwright-report
+test-results
+blob-report
+
+# env / local
+.env
+.env*.local
+*.pem
+
+# logs / debug
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# ide
+.idea
+.vscode
+refer
