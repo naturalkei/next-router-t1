@@ -51,3 +51,18 @@ test('product page error shows nested error boundary', async ({ page }) => {
   await expect(page.getByTestId('site-header')).toBeVisible()
   await expect(page.getByTestId('error-retry')).toBeVisible()
 })
+
+test('lab nested not-found and error boundaries', async ({ page }) => {
+  await page.goto('/lab/nested/missing')
+  await expect(page.getByRole('heading', { name: 'Nested lab not found' })).toBeVisible()
+  await expect(page.getByTestId('lab-nested-shell')).toBeVisible()
+
+  await page.goto('/lab/nested/boom')
+  await expect(page.getByRole('heading', { name: 'Nested lab error' })).toBeVisible()
+  await expect(page.getByTestId('lab-nested-shell')).toBeVisible()
+})
+
+test('lab catch-all forces segment not-found', async ({ page }) => {
+  await page.goto('/lab/catch-all/any/path')
+  await expect(page.getByRole('heading', { name: 'Catch-all not found' })).toBeVisible()
+})
