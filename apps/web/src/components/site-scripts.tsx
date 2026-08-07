@@ -2,9 +2,27 @@
 
 import { useLayoutEffect, useState } from 'react'
 import { AnalyticsStub } from '@/src/components/analytics-stub'
-import { JsonLd } from '@/src/components/json-ld'
 import { useSiteScriptsPolicy } from '@/src/components/site-scripts-policy'
 import { buildOrganizationJsonLd } from '@/src/lib/json-ld'
+
+const ORG_JSON_LD_ID = 'organization-json-ld'
+
+function OrganizationJsonLdStub() {
+  useLayoutEffect(() => {
+    document.getElementById(ORG_JSON_LD_ID)?.remove()
+    const script = document.createElement('script')
+    script.id = ORG_JSON_LD_ID
+    script.type = 'application/ld+json'
+    script.text = JSON.stringify(buildOrganizationJsonLd())
+    document.body.appendChild(script)
+
+    return () => {
+      script.remove()
+    }
+  }, [])
+
+  return null
+}
 
 export function SiteScripts() {
   const { suppressed, reason } = useSiteScriptsPolicy()
@@ -28,7 +46,7 @@ export function SiteScripts() {
       {scriptsMounted
         ? (
             <>
-              <JsonLd data={buildOrganizationJsonLd()} />
+              <OrganizationJsonLdStub />
               <AnalyticsStub />
             </>
           )
