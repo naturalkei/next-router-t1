@@ -49,6 +49,11 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params
+
+  if (id === 'boom') {
+    throw new Error('Intentional product page failure')
+  }
+
   const product = getProduct(id)
 
   if (!product) {
