@@ -1,12 +1,10 @@
-import Script from 'next/script'
 import { GA4_MEASUREMENT_ID } from '@/src/lib/site'
 
 export function AnalyticsStub() {
   return (
     <>
-      <Script
+      <script
         id="ga4-stub"
-        strategy="afterInteractive"
         data-analytics="ga4-stub"
         dangerouslySetInnerHTML={{
           __html: `
@@ -18,9 +16,8 @@ window.__analyticsStub = { ga4: '${GA4_MEASUREMENT_ID}', ecommercePixel: true };
           `.trim(),
         }}
       />
-      <Script
+      <script
         id="ecommerce-pixel-stub"
-        strategy="afterInteractive"
         data-analytics="ecommerce-pixel-stub"
         dangerouslySetInnerHTML={{
           __html: 'window.__ecommercePixelLoaded = true;',

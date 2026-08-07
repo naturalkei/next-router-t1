@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect } from 'react'
+import { SuppressSiteScripts } from '@/src/components/suppress-site-scripts'
 
 type ProductsErrorProps = {
   error: Error & { digest?: string }
@@ -15,10 +16,12 @@ export default function ProductsError({ error, retry }: ProductsErrorProps) {
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-16">
+      <SuppressSiteScripts reason="error" />
       <title>Product error | Next Router Lab</title>
       <h1 className="text-3xl font-semibold tracking-tight">Product section error</h1>
       <p className="text-ink/75">
         The products segment hit an error boundary. Shop chrome should still be visible.
+        SiteScripts stays in the layout but is exception-handled (suppressed).
       </p>
       {error.digest ? (
         <p className="text-sm text-ink/50">Digest: {error.digest}</p>
